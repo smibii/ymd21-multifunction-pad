@@ -4,6 +4,25 @@ namespace ymd21_multifunction_pad.src
 {
     internal class RGBHandler
     {
+        public static void RenderMapping(HidStream stream, string[] mapping)
+        {
+            foreach (string light in mapping)
+            {
+                string[] parts = light.Split(";");
+                if (parts.Length != 2) continue;
+
+                int index = int.Parse(parts[0]);
+                string[] colorParts = parts[1].Split(",");
+                if (colorParts.Length != 3) continue;
+
+                int r = int.Parse(colorParts[0]);
+                int g = int.Parse(colorParts[1]);
+                int b = int.Parse(colorParts[2]);
+
+                RequestColor(stream, index, r, g, b);
+            }
+        }
+
         public static void RequestColor(HidStream stream, int index, int r, int g, int b)
         {
             if (stream == null) return;

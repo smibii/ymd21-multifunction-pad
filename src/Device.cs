@@ -6,8 +6,8 @@ namespace ymd21_multifunction_pad.src
 {
     internal class Device
     {
-        public SerializableDeviceConfig? config { get; private set; }
         public HidStream? stream { get; private set; }
+        public SerializableDeviceConfig? config { get; private set; }
 
         private string Path = "";
         private InteractionListener? listener;
@@ -21,12 +21,14 @@ namespace ymd21_multifunction_pad.src
             this.config = config;
 
             listener = new InteractionListener();
-            stream = listener.Connect(
+
+            listener.OnPress += OnPress;
+            listener.OnConnect += OnConnect;
+
+            listener.Connect(
                     config.ParseId(config.VendorId),
                     config.ParseId(config.ProductId)
                 );
-
-            listener.OnPress += OnPress;
         }
 
         public void Tick()
@@ -42,6 +44,12 @@ namespace ymd21_multifunction_pad.src
             if (value == null) return;
             string[] actions = value.Value.Split("&");
             ActionHandler.Process(this, actions);
+        }
+
+        private void OnConnect(HidStream stream)
+        {
+            this.stream = stream;
+            RGBHandler.RenderMapping(stream, config!.LightMappings[config.CurrentLightMapping]);
         }
 
         public void Dismount()
