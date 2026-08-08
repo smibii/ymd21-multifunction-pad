@@ -27,7 +27,11 @@ namespace ymd21_multifunction_pad.src
                 );
 
             listener.OnPress += OnPress;
-            listener.OnRelease += OnRelease;
+        }
+
+        public void Tick()
+        {
+            listener!.Tick();
         }
 
         private void OnPress(int row, int column)
@@ -38,17 +42,6 @@ namespace ymd21_multifunction_pad.src
             if (value == null) return;
             string[] actions = value.Value.Split("&");
             ActionHandler.Process(this, actions);
-        }
-
-        private void OnRelease(int row, int column)
-        {
-            if (config == null) return;
-            MappingValue? value = config.GetKeyValue(row, column);
-
-            if (value != null)
-                Console.WriteLine($"Key released at ({row}, {column}): {value.Value}");
-            else
-                Console.WriteLine($"Key released at ({row}, {column}): No mapping found.");
         }
 
         public void Dismount()

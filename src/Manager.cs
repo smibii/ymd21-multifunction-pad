@@ -25,5 +25,10 @@
             Devices.ForEach(device => device.Dismount());
             Devices.Clear();
         }
+
+        public static void Tick()
+        {
+            Devices.ForEach(device => device.Tick());
+        }
     }
 }

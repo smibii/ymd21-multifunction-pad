@@ -12,7 +12,8 @@ namespace ymd21_multifunction_pad
 
             while (!token.IsCancellationRequested)
             {
-                await Task.Delay(1000, token);
+                Manager.Tick();
+                //await Task.Delay(1000, token);
             }
         }
 
