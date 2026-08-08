@@ -50,7 +50,6 @@ namespace ymd21_multifunction_pad.src
                 return;
             }
 
-            Console.WriteLine("Connected to YMD21 RAW HID! Listening for matrix scans...");
             TryReconnect = false;
             LastReconnect = 0;
             OnConnect!.Invoke(Stream);

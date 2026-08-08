@@ -48,6 +48,7 @@ namespace ymd21_multifunction_pad.src
 
         private void OnConnect(HidStream stream)
         {
+            Console.WriteLine($"Connected to {config!.VendorId:X4} {config!.ProductId:X4} with config {Path}!");
             this.stream = stream;
             RGBHandler.RenderMapping(stream, config!.LightMappings[config.CurrentLightMapping]);
         }
