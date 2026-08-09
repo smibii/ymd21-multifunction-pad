@@ -15,7 +15,8 @@ namespace ymd21_multifunction_pad.src.actions.keypress
         public override string[] Args => ["keyName"];
         public override void Execute(HidStream stream, SerializableDeviceConfig config, string[] args)
         {
-            string[] keyNames = Regex.Matches(args[0], @"{!?[^}]+}|.")
+            string macro = Regex.Replace(args[0], @"([A-Z])(?=(?:[^{}]*{[^{}]*})*[^{}]*$)", "{SHIFT}$1{!SHIFT}");
+            string[] keyNames = Regex.Matches(macro, @"{!?[^}]+}|.")
                        .Select(m => m.Value)
                        .ToArray();
             Send(keyNames);
@@ -28,11 +29,6 @@ namespace ymd21_multifunction_pad.src.actions.keypress
             foreach (string name in keyNames)
             {
                 macro.Add(GetMacro(name));
-            }
-
-            foreach (var key in macro)
-            {
-                Console.WriteLine($"Key: {key.Name,-10} Action: {key.Action}");
             }
 
             ExecuteMacro(macro);
@@ -52,19 +48,16 @@ namespace ymd21_multifunction_pad.src.actions.keypress
                 {
                     case KeyAction.PressOnly:
                         simulator.Keyboard.KeyDown(code);
-                        Console.WriteLine($"Down {key.Name}");
                         if (!pressedKeys.Contains(code)) pressedKeys.Add(code);
                         break;
 
                     case KeyAction.ReleaseOnly:
                         simulator.Keyboard.KeyUp(code);
-                        Console.WriteLine($"Up {key.Name}");
                         if (!pressedKeys.Contains(code)) pressedKeys.Remove(code);
                         break;
 
                     case KeyAction.PressAndRelease:
                         simulator.Keyboard.KeyPress(code);
-                        Console.WriteLine($"Press {key.Name}");
                         break;
                 }
             }
@@ -90,6 +83,7 @@ namespace ymd21_multifunction_pad.src.actions.keypress
                 case "down": return VirtualKeyCode.DOWN;
 
                 default:
+                    if (name.Equals(" ")) return VirtualKeyCode.SPACE;
                     if (name.Length == 1)
                     {
                         char c = char.ToUpper(name[0]);
