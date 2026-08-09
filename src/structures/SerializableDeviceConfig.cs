@@ -112,14 +112,21 @@ namespace ymd21_multifunction_pad.src.structures
 
         public static SerializableDeviceConfig? Deserialize(string path)
         {
-            string json = File.ReadAllText(path);
-            SerializableDeviceConfig? config = JsonSerializer.Deserialize<SerializableDeviceConfig>(json);
-            if (config == null) return null;
+            try
+            {
+                string json = File.ReadAllText(path);
+                SerializableDeviceConfig? config = JsonSerializer.Deserialize<SerializableDeviceConfig>(json);
+                if (config == null) return null;
 
-            if (config.LoadDefaultKeyMappings) config.CurrentKeyMapping = config.DefaultKeyMapping;
-            if (config.LoadDefaultLightMappings) config.CurrentLightMapping = config.DefaultLightMapping;
+                if (config.LoadDefaultKeyMappings) config.CurrentKeyMapping = config.DefaultKeyMapping;
+                if (config.LoadDefaultLightMappings) config.CurrentLightMapping = config.DefaultLightMapping;
 
-            return config;
+                return config;
+            }
+            catch (Exception e)
+            {
+                return null;
+            }
         }
 
         public void Serialize(string path)

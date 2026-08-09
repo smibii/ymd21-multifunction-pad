@@ -1,5 +1,7 @@
-﻿using ymd21_multifunction_pad.src.actions.functions;
+﻿using HidSharp;
+using ymd21_multifunction_pad.src.actions.functions;
 using ymd21_multifunction_pad.src.actions.keypress;
+using ymd21_multifunction_pad.src.structures;
 
 namespace ymd21_multifunction_pad.src.actions
 {
@@ -37,7 +39,7 @@ namespace ymd21_multifunction_pad.src.actions
             return Actions.ContainsKey(name);
         }
 
-        public static void ExecuteAction(Device device, string name, string parameters)
+        public static void ExecuteAction(HidStream stream, SerializableDeviceConfig config, string name, string parameters)
         {
             Action? action = GetAction(name);
             if (action == null)
@@ -55,7 +57,7 @@ namespace ymd21_multifunction_pad.src.actions
 
             try
             {
-                action.Execute(device, args);
+                action.Execute(stream, config, args);
             }
             catch (Exception e)
             {

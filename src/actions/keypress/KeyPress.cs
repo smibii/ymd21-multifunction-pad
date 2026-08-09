@@ -1,5 +1,7 @@
-﻿using WindowsInput;
+﻿using HidSharp;
+using WindowsInput;
 using WindowsInput.Native;
+using ymd21_multifunction_pad.src.structures;
 
 namespace ymd21_multifunction_pad.src.actions.keypress
 {
@@ -33,7 +35,7 @@ namespace ymd21_multifunction_pad.src.actions.keypress
     {
         public override ActionType Type => ActionType.KeyPress;
         public override string[] Args => ["keyName"];
-        public override void Execute(Device device, string[] args)
+        public override void Execute(HidStream stream, SerializableDeviceConfig config, string[] args)
         {
             string keyName = args[0].ToUpper();
             if (!Input.TryGetKeyCode(keyName, out VirtualKeyCode key)) return;

@@ -1,18 +1,20 @@
-﻿using System.Text.RegularExpressions;
+﻿using HidSharp;
+using System.Text.RegularExpressions;
+using ymd21_multifunction_pad.src.structures;
 
 namespace ymd21_multifunction_pad.src.actions
 {
     internal class ActionHandler
     {
-        public static void Process(Device device, string[] actions)
+        public static void Process(HidStream stream, SerializableDeviceConfig config, string[] actions)
         {
             foreach (string action in actions)
             {
-                ProcessAction(device, action);
+                ProcessAction(stream, config, action);
             }
         }
 
-        private static void ProcessAction(Device device, string action)
+        private static void ProcessAction(HidStream stream, SerializableDeviceConfig config, string action)
         {
             string name = action;
             string parameters = "";
@@ -24,8 +26,8 @@ namespace ymd21_multifunction_pad.src.actions
             }
             catch (Exception) { }
 
-            if (IsFunction(action, name)) ActionRegistry.ExecuteAction(device, name, parameters);
-            else if (ActionRegistry.Exists("KeyPress")) ActionRegistry.ExecuteAction(device, "KeyPress", name);
+            if (IsFunction(action, name)) ActionRegistry.ExecuteAction(stream, config, name, parameters);
+            else if (ActionRegistry.Exists("KeyPress")) ActionRegistry.ExecuteAction(stream, config, "KeyPress", name);
             else Console.WriteLine($"Unknown aciton {name}");
         }
         

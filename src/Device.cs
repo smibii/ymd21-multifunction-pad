@@ -1,4 +1,6 @@
 ﻿using HidSharp;
+using System.Diagnostics;
+using System.IO;
 using ymd21_multifunction_pad.src.actions;
 using ymd21_multifunction_pad.src.structures;
 
@@ -6,10 +8,9 @@ namespace ymd21_multifunction_pad.src
 {
     internal class Device
     {
-        public HidStream? stream { get; private set; }
-        public SerializableDeviceConfig? config { get; private set; }
-
-        private string Path = "";
+        public string Path = "";
+        private HidStream? stream;
+        private SerializableDeviceConfig? config;
         private InteractionListener? listener;
 
         public Device(string path)
@@ -21,19 +22,45 @@ namespace ymd21_multifunction_pad.src
             this.config = config;
 
             listener = new InteractionListener();
-
             listener.OnPress += OnPress;
             listener.OnConnect += OnConnect;
 
             listener.Connect(
-                    config.ParseId(config.VendorId),
-                    config.ParseId(config.ProductId)
-                );
+                config.ParseId(config.VendorId),
+                config.ParseId(config.ProductId)
+            );
+        }
+
+        public void Reload()
+        {
+            if (Path == "") return;
+
+            listener?.Stop();
+            SerializableDeviceConfig? config = SerializableDeviceConfig.Deserialize(Path);
+            if (config == null) return;
+
+            Console.WriteLine($"Reloading device {config!.VendorId:X4} {config!.ProductId:X4} with config {Path}!\"");
+            if (this.config != null)
+            {
+                config.CurrentKeyMapping = this.config.CurrentKeyMapping;
+                config.CurrentLightMapping = this.config.CurrentLightMapping;
+            }
+            this.config = config;
+            this.config.LoadDefaultKeyMappings = !this.config.LoadDefaultKeyMappings;
+            this.config.LoadDefaultLightMappings = !this.config.LoadDefaultLightMappings;
+
+            listener?.Connect(
+                config.ParseId(config.VendorId),
+                config.ParseId(config.ProductId)
+            );
+
+            this.config.LoadDefaultKeyMappings = !this.config.LoadDefaultKeyMappings;
+            this.config.LoadDefaultLightMappings = !this.config.LoadDefaultLightMappings;
         }
 
         public void Tick()
         {
-            listener!.Tick();
+            listener?.Tick();
         }
 
         private void OnPress(int row, int column)
@@ -43,20 +70,21 @@ namespace ymd21_multifunction_pad.src
 
             if (value == null) return;
             string[] actions = value.Value.Split("&");
-            ActionHandler.Process(this, actions);
+            ActionHandler.Process(stream, config, actions);
         }
 
         private void OnConnect(HidStream stream)
         {
             Console.WriteLine($"Connected to {config!.VendorId:X4} {config!.ProductId:X4} with config {Path}!");
             this.stream = stream;
-            RGBHandler.RenderMapping(stream, config!.LightMappings[config.CurrentLightMapping]);
+            if (this.config.LoadDefaultKeyMappings) this.config.CurrentKeyMapping = this.config.DefaultKeyMapping;
+            if (this.config.LoadDefaultLightMappings) RGBHandler.RenderMapping(stream, config!.LightMappings[config.CurrentLightMapping]);
         }
 
         public void Dismount()
         {
-            listener!.Stop();
-            config!.Serialize(Path);
+            listener?.Stop();
+            config?.Serialize(Path);
         }
     }
 }

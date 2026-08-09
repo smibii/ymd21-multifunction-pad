@@ -115,7 +115,7 @@ namespace ymd21_multifunction_pad.src
                 Console.WriteLine($"Error reading from stream: {e.Message}");
                 OnInterruption();
             }
-            catch (TimeoutException) {}
+            catch (Exception) {}
         }
 
         public void Tick()

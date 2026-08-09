@@ -1,4 +1,7 @@
-﻿namespace ymd21_multifunction_pad.src.actions
+﻿using HidSharp;
+using ymd21_multifunction_pad.src.structures;
+
+namespace ymd21_multifunction_pad.src.actions
 {
     internal abstract class Action
     {
@@ -21,7 +24,7 @@
             }
         }
 
-        public abstract void Execute(Device device, string[] args);
+        public abstract void Execute(HidStream stream, SerializableDeviceConfig config, string[] args);
 
         public bool IsType(ActionType type)
         {
