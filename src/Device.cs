@@ -1,6 +1,4 @@
 ﻿using HidSharp;
-using System.Diagnostics;
-using System.IO;
 using ymd21_multifunction_pad.src.actions;
 using ymd21_multifunction_pad.src.structures;
 
@@ -69,8 +67,7 @@ namespace ymd21_multifunction_pad.src
             MappingValue? value = config.GetKeyValue(row, column);
 
             if (value == null) return;
-            string[] actions = value.Value.Split("&");
-            ActionHandler.Process(stream, config, actions);
+            ActionHandler.Process(stream, config, value.Value);
         }
 
         private void OnConnect(HidStream stream)
@@ -78,7 +75,7 @@ namespace ymd21_multifunction_pad.src
             Console.WriteLine($"Connected to {config!.VendorId:X4} {config!.ProductId:X4} with config {Path}!");
             this.stream = stream;
             if (this.config.LoadDefaultKeyMappings) this.config.CurrentKeyMapping = this.config.DefaultKeyMapping;
-            if (this.config.LoadDefaultLightMappings) RGBHandler.RenderMapping(stream, config!.LightMappings[config.CurrentLightMapping]);
+            if (this.config.LoadDefaultLightMappings) RGBHandler.RenderMapping(stream, config);
         }
 
         public void Dismount()

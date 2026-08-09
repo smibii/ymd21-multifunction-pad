@@ -64,10 +64,10 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 
 void raw_hid_receive(uint8_t *data, uint8_t length) {
     if (data[0] == 'L') {
-        uint8_t led_index = data[1];
-        uint8_t r         = data[2];
-        uint8_t g         = data[3];
-        uint8_t b         = data[4];
+        uint8_t r         = data[1];
+        uint8_t g         = data[2];
+        uint8_t b         = data[3];
+        uint8_t led_index = data[4];
 
         #if defined(RGBLIGHT_ENABLE)
             rgblight_setrgb_at(r, g, b, led_index);
@@ -77,11 +77,11 @@ void raw_hid_receive(uint8_t *data, uint8_t length) {
     }
 
     if (data[0] == 'F') {
-        uint8_t start_index = data[1];
-        uint8_t end_index   = data[2];
-        uint8_t r           = data[3];
-        uint8_t g           = data[4];
-        uint8_t b           = data[5];
+        uint8_t r           = data[1];
+        uint8_t g           = data[2];
+        uint8_t b           = data[3];
+        uint8_t start_index = data[4];
+        uint8_t end_index   = data[5];
 
         for (uint8_t i = start_index; i <= end_index; i++) {
             #if defined(RGBLIGHT_ENABLE)
@@ -93,9 +93,9 @@ void raw_hid_receive(uint8_t *data, uint8_t length) {
     }
 
     if (data[0] == 'S') {
-        uint8_t r           = data[3];
-        uint8_t g           = data[4];
-        uint8_t b           = data[5];
+        uint8_t r           = data[1];
+        uint8_t g           = data[2];
+        uint8_t b           = data[3];
 
         #if defined(RGBLIGHT_ENABLE)
             rgblight_setrgb(r, g, b);

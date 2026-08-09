@@ -39,26 +39,14 @@ namespace ymd21_multifunction_pad.src.structures
             return null;
         }
 
-        public MappingValue? GetLightValue(int row, int column)
+        public string[] GetKeyMapping()
         {
-            string[] mappings = LightMappings[CurrentLightMapping];
-            for (int i = 0; i < mappings.Length; i++)
-            {
-                string mapping = mappings[i];
-                string[] parts = mapping.Split(';');
-                int mappingRow = int.Parse(parts[0]);
-                int mappingColumn = int.Parse(parts[1]);
-                string mappingValue = parts[2];
+            return KeyMappings[CurrentKeyMapping];
+        }
 
-                if (mappingRow == row && mappingColumn == column) continue;
-                return new MappingValue
-                {
-                    Row = mappingRow,
-                    Column = mappingColumn,
-                    Value = mappingValue
-                };
-            }
-            return null;
+        public string[] GetLightMapping()
+        {
+            return LightMappings[CurrentLightMapping];
         }
 
         public void SetKeyValue(int row, int column, string value)

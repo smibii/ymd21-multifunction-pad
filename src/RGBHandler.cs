@@ -1,11 +1,13 @@
 ﻿using HidSharp;
+using ymd21_multifunction_pad.src.structures;
 
 namespace ymd21_multifunction_pad.src
 {
     internal class RGBHandler
     {
-        public static void RenderMapping(HidStream stream, string[] mapping)
+        public static void RenderMapping(HidStream stream, SerializableDeviceConfig config)
         {
+            string[] mapping = config.GetLightMapping();
             foreach (string light in mapping)
             {
                 string[] parts = light.Split(";");

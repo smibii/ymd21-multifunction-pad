@@ -109,6 +109,7 @@ namespace ymd21_multifunction_pad.src
                 ButtonPress button = new ButtonPress() { Time = currentTime, Executed = false, Pressed = isPressed, Row = row, Column = column };
 
                 PressedButtons[id] = button;
+                //OnPress?.Invoke(row, column, isPressed);
             }
             catch (IOException e)
             {

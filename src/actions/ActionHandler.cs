@@ -6,36 +6,50 @@ namespace ymd21_multifunction_pad.src.actions
 {
     internal class ActionHandler
     {
-        public static void Process(HidStream stream, SerializableDeviceConfig config, string[] actions)
+        public static void Process(HidStream stream, SerializableDeviceConfig config, string value)
         {
+            Thread process = new Thread(() => ProcessThread(stream, config, value));
+            process.Start();
+        }
+
+        private static void ProcessThread(HidStream stream, SerializableDeviceConfig config, string value)
+        {
+            string[] actions = value.Split("&");
             foreach (string action in actions)
             {
-                ProcessAction(stream, config, action);
+                if (IsFunction(action)) ProcessFunction(stream, config, action);
+                else ActionRegistry.ExecuteAction(stream, config, "KeyPress", action);
             }
         }
 
-        private static void ProcessAction(HidStream stream, SerializableDeviceConfig config, string action)
+        private static void ProcessFunction(HidStream stream, SerializableDeviceConfig config, string action)
         {
-            string name = action;
-            string parameters = "";
-
-            try
+            Match nameMatch = Regex.Match(action, @"^[-a-zA-Z0-9_]+");
+            Match paramMatch = Regex.Match(action, @"\((.+)\)$");
+            if (!nameMatch.Success || !paramMatch.Success)
             {
-                name = action.Substring(0, action.IndexOf('('));
-                parameters = action.Substring(action.IndexOf('(') + 1, action.LastIndexOf(')') - action.IndexOf('(') - 1);
+                Console.WriteLine($"Couldn't fetch function name or param from {action}");
+                return;
             }
-            catch (Exception) { }
 
-            if (IsFunction(action, name)) ActionRegistry.ExecuteAction(stream, config, name, parameters);
-            else if (ActionRegistry.Exists("KeyPress")) ActionRegistry.ExecuteAction(stream, config, "KeyPress", name);
-            else Console.WriteLine($"Unknown aciton {name}");
+            string name = nameMatch.Value;
+            string parameters = paramMatch.Groups[1].Value;
+
+            Console.WriteLine($"{name} {parameters}");
+
+            if (!ActionRegistry.Exists(name) ||
+                !ActionRegistry.GetAction(name)!.IsType(ActionType.Function))
+            {
+                Console.WriteLine($"Unknown function {name}");
+                return;
+            }
+
+            ActionRegistry.ExecuteAction(stream, config, name, parameters);
         }
         
-        private static bool IsFunction(string action, string name)
+        private static bool IsFunction(string action)
         {
-            return Regex.Matches(action, @"^.+\(.+\)$").Count > 0 &&
-                ActionRegistry.Exists(name) &&
-                ActionRegistry.GetAction(name)!.IsType(ActionType.Function);
+            return Regex.Matches(action, @"^[-a-zA-Z0-9_]+\([^)]*\)$").Count > 0;
         }
     }
 }

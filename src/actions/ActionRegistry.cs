@@ -14,7 +14,11 @@ namespace ymd21_multifunction_pad.src.actions
             new RGB().Register();
             new RGBFill().Register();
             new RGBSolid().Register();
-
+            new KeyMapping().Register();
+            new LightMapping().Register();
+            new Mapping().Register();
+            new Run().Register();
+            new Delay().Register();
             new KeyPress().Register();
         }
 
@@ -49,9 +53,9 @@ namespace ymd21_multifunction_pad.src.actions
             }
             
             string[] args = parameters.Split(",");
-            if (action.ArgsCount != args.Length && action.ArgsCount != -1)
+            if (action.ArgsCount != args.Length)
             {
-                Console.WriteLine($"Arguments out of range!\nRequires {action.ArgsCount} arguments!\n{String.Join(", ", action.Args)}");
+                Console.WriteLine($"Arguments out of range!\nRecieved {args.Length} arguments: {parameters}a\nRequires {action.ArgsCount} arguments!\n{String.Join(", ", action.Args)}");
                 return;
             }
 
