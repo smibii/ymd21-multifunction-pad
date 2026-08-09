@@ -83,8 +83,13 @@ namespace ymd21_multifunction_pad.src
 
         public void Dismount()
         {
+            Dismount(true);
+        }
+
+        public void Dismount(bool serialize)
+        {
             listener?.Stop();
-            config?.Serialize(Path);
+            if (serialize) config?.Serialize(Path);
         }
     }
 }

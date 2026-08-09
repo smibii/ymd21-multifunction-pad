@@ -11,11 +11,6 @@ namespace ymd21_multifunction_pad.src
 
         public static void Load()
         {
-            Load(false);
-        }
-
-        public static void Load(bool isReload)
-        {
             if (!Directory.Exists(BasePath)) Directory.CreateDirectory(BasePath);
             string[] configFiles = Directory.GetFiles(BasePath, "*.json");
 
@@ -25,10 +20,23 @@ namespace ymd21_multifunction_pad.src
                 DeviceConfigFiles[path] = lastWriteTime;
             }
 
-            RegisterConfigs(isReload);
+            foreach (string path in LastDeviceConfigFiles.Keys)
+            {
+                if (configFiles.Contains(path)) continue;
+                Device? device = Devices.SingleOrDefault(d => d.Path == path);
+
+                if (device == null) return;
+                Console.WriteLine($"Config {path} was removed! Unloading device.");
+                device.Dismount(false);
+                Devices.Remove(device);
+                DeviceConfigFiles.Remove(path);
+                LastDeviceConfigFiles.Remove(path);
+            }
+
+            RegisterConfigs();
         }
 
-        private static void RegisterConfigs(bool isReload)
+        private static void RegisterConfigs()
         {
             foreach (string path in DeviceConfigFiles.Keys)
             {
@@ -42,7 +50,7 @@ namespace ymd21_multifunction_pad.src
                 Console.WriteLine($"- Was changed: {hasChanged}");
 
                 LastDeviceConfigFiles[path] = lastWriteTime;
-                if (!isReload)
+                if (isNew)
                 {
                     Device device = new Device(path);
                     Devices.Add(device);
@@ -65,7 +73,7 @@ namespace ymd21_multifunction_pad.src
 
         public static void Tick()
         {
-            Load(true);
+            Load();
             Devices.ForEach(device => device.Tick());
         }
     }
