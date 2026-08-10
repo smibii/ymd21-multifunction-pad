@@ -26,7 +26,7 @@ namespace ymd21_multifunction_pad.src.structures
                 string[] parts = mapping.Split(';');
                 int mappingRow = int.Parse(parts[0]);
                 int mappingColumn = int.Parse(parts[1]);
-                string mappingValue = parts[2];
+                string mappingValue = String.Join(";", parts[2..]);
 
                 if (mappingRow != row || mappingColumn != column) continue;
                 return new MappingValue

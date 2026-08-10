@@ -52,10 +52,10 @@ namespace ymd21_multifunction_pad.src.actions
                 return;
             }
             
-            string[] args = parameters.Split(",");
+            string[] args = action.Type == ActionType.Function ? parameters.Split(",") : [parameters];
             if (action.ArgsCount != args.Length)
             {
-                Console.WriteLine($"Arguments out of range!\nRecieved {args.Length} arguments: {parameters}a\nRequires {action.ArgsCount} arguments!\n{String.Join(", ", action.Args)}");
+                Console.WriteLine($"Arguments out of range!\nRecieved {args.Length} arguments: {parameters}\nRequires {action.ArgsCount} arguments!\n{String.Join(", ", action.Args)}");
                 return;
             }
 

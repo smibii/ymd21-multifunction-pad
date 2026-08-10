@@ -6,7 +6,7 @@ namespace ymd21_multifunction_pad.src.actions.functions
     internal class Delay : Action
     {
         public override ActionType Type => ActionType.Function;
-        public override string[] Args => ["ms"];
+        public override string[] Args => ["timeout"];
 
         public override void Execute(HidStream stream, SerializableDeviceConfig config, string[] args)
         {
